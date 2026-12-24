@@ -92,6 +92,13 @@ the same carriage returns.
 
 ## Safety and supported files
 
+**Disclaimer:** This tool is provided without guarantees that it will correctly
+identify or process every file, or preserve data in every situation. Processing
+can fail or produce an unusable file. Always keep a separate backup of your
+photos before using this tool. This is especially important with
+`--overwrite-photos`: overwritten originals may not be recoverable, and you are
+responsible for verifying your backups before proceeding.
+
 - Supports JPEGs with appended MP4 video, including common Google/Pixel and
   Samsung motion-photo layouts. Separate Apple Live Photo image/video pairs,
   HEIC, AVIF, and other image formats are not supported.
