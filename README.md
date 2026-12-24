@@ -1,4 +1,4 @@
-# motionless
+# freeze-photos
 
 Strip the motion. Preserve the moment.
 
@@ -15,29 +15,29 @@ python3 -m pip install -r requirements.txt
 
 ## Usage
 
-Run these commands from the directory containing `motionless.py`:
+Run these commands from the directory containing `freeze_photos.py`:
 
 ```bash
 # Scan the current working directory and its subdirectories.
-python3 motionless.py
+python3 freeze_photos.py
 
-# Scan a directory and save copies to Photos/output/motionless/.
-python3 motionless.py --input /path/to/Photos
+# Scan a directory and save copies to Photos/output/freeze-photos/.
+python3 freeze_photos.py --input /path/to/Photos
 
 # Choose an output directory; preserve the input's subdirectory structure.
-python3 motionless.py --input /path/to/Photos --output /path/to/StillPhotos
+python3 freeze_photos.py --input /path/to/Photos --output /path/to/StillPhotos
 
 # Process only one photo, without scanning its siblings.
-python3 motionless.py --input /path/to/photo.jpg
+python3 freeze_photos.py --input /path/to/photo.jpg
 
 # Choose a filename for the output photo.
-python3 motionless.py --input /path/to/photo.jpg --output /path/to/still.jpg
+python3 freeze_photos.py --input /path/to/photo.jpg --output /path/to/still.jpg
 
 # Replace originals instead of creating output copies.
-python3 motionless.py --input /path/to/Photos --overwrite-photos
+python3 freeze_photos.py --input /path/to/Photos --overwrite-photos
 
 # Use four workers for both scanning and processing (if at least four CPUs).
-python3 motionless.py --input /path/to/Photos --concurrency 4
+python3 freeze_photos.py --input /path/to/Photos --concurrency 4
 ```
 
 ### Options
@@ -45,7 +45,7 @@ python3 motionless.py --input /path/to/Photos --concurrency 4
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--input` | Current working directory | A photo or directory to scan recursively. |
-| `--output` | `output/motionless` inside the input directory | Output directory or `.jpg`/`.jpeg` filename. For a single input file, the default directory is inside that file's parent directory. |
+| `--output` | `output/freeze-photos` inside the input directory | Output directory or `.jpg`/`.jpeg` filename. For a single input file, the default directory is inside that file's parent directory. |
 | `--overwrite-photos` | `false` | Overwrite originals and ignore `--output`. Both `--overwrite-photos` and `--overwrite-photos true` enable it; `--overwrite-photos false` keeps originals. |
 | `--concurrency` | Half the logical CPU count, rounded down (minimum 1) | Number of worker threads for both scanning and processing. Must be between 1 and the logical CPU count, inclusive. |
 
@@ -125,13 +125,25 @@ the same carriage returns.
 - Interrupting an active scan or processing run cancels queued work and waits
   for already-running workers to finish. Photos already saved are not rolled back.
 
+## Benefits of removing motion
+
+- **Save storage space:** the appended video is removed while the still image is
+  kept, often making each photo substantially smaller.
+- **Simplify sharing and compatibility:** the result is a standard still JPEG,
+  which is easier to share and use in apps and services that do not support
+  motion photos.
+- **Keep only the moment you want:** removing the clip avoids accidental
+  playback of the captured motion and leaves a simpler, still-photo collection.
+- **Reduce incidental capture:** motion clips can include extra moments around
+  the still image; removing them keeps those moments out of the resulting file.
+
 ## Code layout
 
-- [motionless.py](motionless.py): arguments, pagination, confirmation, and workflow.
+- [freeze_photos.py](freeze_photos.py): arguments, pagination, confirmation, and workflow.
 - [photo_list.py](photo_list.py): cross-platform interactive photo viewer.
 - [motion_photos.py](motion_photos.py): JPEG/MP4 detection and motion metadata removal.
 - [file_operations.py](file_operations.py): scanning, output paths, and safe writes.
-- [tests/test_motionless.py](tests/test_motionless.py): function-based regression tests.
+- [tests/test_freeze_photos.py](tests/test_freeze_photos.py): function-based regression tests.
 
 After installing the requirements, run the tests:
 

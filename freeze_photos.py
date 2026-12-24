@@ -33,7 +33,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--output", type=Path,
-        help="Output directory or .jpg/.jpeg filename (default: INPUT/output/motionless).",
+        help="Output directory or .jpg/.jpeg filename (default: INPUT/output/freeze-photos).",
     )
     parser.add_argument(
         "--overwrite-photos", type=parse_boolean, nargs="?", const=True, default=False,
@@ -56,7 +56,7 @@ def get_locations(args: argparse.Namespace) -> tuple[Path, Path, bool]:
     base = source.parent if source.is_file() else source
     output = (
         args.output.expanduser().absolute()
-        if args.output is not None else base / "output" / "motionless"
+        if args.output is not None else base / "output" / "freeze-photos"
     )
     output_is_file = not output.is_dir() and (
         output.is_file() or output.suffix.lower() in (".jpg", ".jpeg")

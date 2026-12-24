@@ -108,7 +108,7 @@ def save_photo(
     temporary = None
     try:
         with tempfile.NamedTemporaryFile(
-            dir=destination.parent, prefix=".motionless-", delete=False
+            dir=destination.parent, prefix=".freeze-photos-", delete=False
         ) as photo:
             temporary = Path(photo.name)
             photo.write(content)

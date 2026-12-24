@@ -22,7 +22,7 @@ from motion_photos import (
     read_motion_photo,
     strip_motion_photo,
 )
-from motionless import OVERWRITE_WARNING, confirm_photos, main, parse_arguments
+from freeze_photos import OVERWRITE_WARNING, confirm_photos, main, parse_arguments
 from photo_list import create_photo_pager
 
 
@@ -164,7 +164,7 @@ def test_recursive_scan_checks_content_and_preserves_relative_paths():
         (base / "regular.jpg").write_bytes(still())
         (base / "linked.jpg").symlink_to(nested / "photo.JPG")
         status, output, errors = run_cli(["--input", str(base)])
-        destination = base / "output" / "motionless"
+        destination = base / "output" / "freeze-photos"
         assert status == 0, errors
         assert "Found 2 motion photo(s)" in output
         assert (destination / "album" / "photo.JPG").read_bytes() == still()
@@ -177,10 +177,10 @@ def test_default_input_is_working_directory():
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
         (base / "photo.jpg").write_bytes(still() + video())
-        with patch("motionless.Path.cwd", return_value=base):
+        with patch("freeze_photos.Path.cwd", return_value=base):
             status, _, errors = run_cli([])
         assert status == 0, errors
-        assert (base / "output" / "motionless" / "photo.jpg").read_bytes() == still()
+        assert (base / "output" / "freeze-photos" / "photo.jpg").read_bytes() == still()
 
 
 def test_single_file_does_not_scan_siblings_and_can_be_renamed():
@@ -209,7 +209,7 @@ def test_single_file_default_output_and_explicit_false():
         assert status == 0, errors
         assert OVERWRITE_WARNING not in output
         assert source.read_bytes() == original
-        assert (source.parent / "output/motionless/photo.jpg").read_bytes() == still()
+        assert (source.parent / "output/freeze-photos/photo.jpg").read_bytes() == still()
 
 
 def test_overwrite_requires_confirmation_and_warns_once():
@@ -260,8 +260,8 @@ def test_interactive_list_uses_python_pager_before_warning_and_confirmation():
     with (
         redirect_stdout(output),
         patch.object(output, "isatty", return_value=True),
-        patch("motionless.sys.stdin.isatty", return_value=True),
-        patch("motionless.create_photo_pager") as pager,
+        patch("freeze_photos.sys.stdin.isatty", return_value=True),
+        patch("freeze_photos.create_photo_pager") as pager,
         patch("builtins.input", side_effect=confirm),
     ):
         pager.return_value.run.return_value = True
@@ -305,8 +305,8 @@ def test_closing_python_pager_with_cancel_does_not_confirm():
     with (
         redirect_stdout(output),
         patch.object(output, "isatty", return_value=True),
-        patch("motionless.sys.stdin.isatty", return_value=True),
-        patch("motionless.create_photo_pager") as pager,
+        patch("freeze_photos.sys.stdin.isatty", return_value=True),
+        patch("freeze_photos.create_photo_pager") as pager,
         patch("builtins.input") as confirmation,
     ):
         pager.return_value.run.return_value = False
@@ -326,8 +326,8 @@ def test_pager_failure_does_not_confirm_or_change_photos():
                 redirect_stdout(output),
                 redirect_stderr(errors),
                 patch.object(output, "isatty", return_value=True),
-                patch("motionless.sys.stdin.isatty", return_value=True),
-                patch("motionless.create_photo_pager") as pager,
+                patch("freeze_photos.sys.stdin.isatty", return_value=True),
+                patch("freeze_photos.create_photo_pager") as pager,
                 patch("builtins.input") as confirmation,
             ):
                 pager.return_value.run.side_effect = failure
@@ -341,7 +341,7 @@ def test_pager_failure_does_not_confirm_or_change_photos():
 def test_output_directory_is_excluded():
     with tempfile.TemporaryDirectory() as directory:
         base = Path(directory)
-        destination = base / "output" / "motionless"
+        destination = base / "output" / "freeze-photos"
         destination.mkdir(parents=True)
         (destination / "previous.jpg").write_bytes(still() + video())
         (base / "new.jpg").write_bytes(still() + video())
@@ -406,7 +406,7 @@ def test_changed_source_and_late_output_collision_are_rejected():
         with unittest.TestCase().assertRaises(FileExistsError):
             save_photo(source, destination, still(), version, False)
         assert destination.read_bytes() == b"keep"
-        assert not list(Path(directory).glob(".motionless-*"))
+        assert not list(Path(directory).glob(".freeze-photos-*"))
 
 
 def test_invalid_input_and_damaged_jpeg_report_errors():
@@ -431,7 +431,7 @@ def test_eof_during_confirmation_cancels_without_writing():
 
 def test_concurrency_defaults_and_allowed_range():
     for cpus, default in ((8, 4), (7, 3), (2, 1), (1, 1), (None, 1)):
-        with patch("motionless.os.cpu_count", return_value=cpus):
+        with patch("freeze_photos.os.cpu_count", return_value=cpus):
             maximum = cpus or 1
             assert parse_arguments([]).concurrency == default
             assert parse_arguments(["--concurrency", "1"]).concurrency == 1
@@ -482,9 +482,9 @@ def test_scanning_and_processing_reach_but_do_not_exceed_worker_limit():
         output = io.StringIO()
         errors = io.StringIO()
         with (
-            patch("motionless.os.cpu_count", return_value=4),
+            patch("freeze_photos.os.cpu_count", return_value=4),
             patch("file_operations.read_motion_photo", side_effect=scan_read),
-            patch("motionless.read_motion_photo", side_effect=process_read),
+            patch("freeze_photos.read_motion_photo", side_effect=process_read),
             patch("builtins.input", side_effect=confirm),
             redirect_stdout(output),
             redirect_stderr(errors),
@@ -497,7 +497,7 @@ def test_scanning_and_processing_reach_but_do_not_exceed_worker_limit():
         expected = strip_motion_photo(original)
         for number in range(6):
             assert (base / f"{number}.jpg").read_bytes() == original
-            assert (base / "output/motionless" / f"{number}.jpg").read_bytes() == expected
+            assert (base / "output/freeze-photos" / f"{number}.jpg").read_bytes() == expected
 
 
 def test_concurrent_scan_and_processing_errors_are_counted():
@@ -513,8 +513,8 @@ def test_concurrent_scan_and_processing_errors_are_counted():
             return read_motion_photo(path)
 
         with (
-            patch("motionless.os.cpu_count", return_value=2),
-            patch("motionless.read_motion_photo", side_effect=read_with_failure),
+            patch("freeze_photos.os.cpu_count", return_value=2),
+            patch("freeze_photos.read_motion_photo", side_effect=read_with_failure),
         ):
             status, text, errors = run_cli(["--input", str(base), "--concurrency", "2"])
         assert status == 1
@@ -525,8 +525,8 @@ def test_concurrent_scan_and_processing_errors_are_counted():
             assert f"{completed}/3 files scanned" in text
         for completed in range(3):
             assert f"{completed}/2 files processed" in text
-        assert (base / "output/motionless/two.jpg").read_bytes() == still()
-        assert not (base / "output/motionless/one.jpg").exists()
+        assert (base / "output/freeze-photos/two.jpg").read_bytes() == still()
+        assert not (base / "output/freeze-photos/one.jpg").exists()
 
 
 def test_progress_updates_before_slow_workers_finish():
@@ -560,9 +560,9 @@ def test_progress_updates_before_slow_workers_finish():
             return read_motion_photo(path)
 
         with (
-            patch("motionless.os.cpu_count", return_value=2),
+            patch("freeze_photos.os.cpu_count", return_value=2),
             patch("file_operations.read_motion_photo", side_effect=scan_read),
-            patch("motionless.read_motion_photo", side_effect=process_read),
+            patch("freeze_photos.read_motion_photo", side_effect=process_read),
             patch("builtins.print", side_effect=capture_progress),
         ):
             status, text, errors = run_cli(["--input", str(base), "--concurrency", "2"])
@@ -609,7 +609,7 @@ def test_sequential_and_concurrent_overwrite_produce_identical_photos():
             folder.mkdir()
             for number, content in enumerate(originals):
                 (folder / f"{number}.jpg").write_bytes(content)
-            with patch("motionless.os.cpu_count", return_value=2):
+            with patch("freeze_photos.os.cpu_count", return_value=2):
                 status, text, errors = run_cli([
                     "--input", str(folder), "--concurrency", str(workers),
                     "--overwrite-photos",
