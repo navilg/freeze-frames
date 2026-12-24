@@ -1,4 +1,4 @@
-# freeze-photos
+# freeze-frames
 
 Strip the motion. Preserve the moment.
 
@@ -15,29 +15,29 @@ python3 -m pip install -r requirements.txt
 
 ## Usage
 
-Run these commands from the directory containing `freeze_photos.py`:
+Run these commands from the directory containing `freeze_frames.py`:
 
 ```bash
 # Scan the current working directory and its subdirectories.
-python3 freeze_photos.py
+python3 freeze_frames.py
 
-# Scan a directory and save copies to Photos/output/freeze-photos/.
-python3 freeze_photos.py --input /path/to/Photos
+# Scan a directory and save copies to Photos/output/freeze-frames/.
+python3 freeze_frames.py --input /path/to/Photos
 
 # Choose an output directory; preserve the input's subdirectory structure.
-python3 freeze_photos.py --input /path/to/Photos --output /path/to/StillPhotos
+python3 freeze_frames.py --input /path/to/Photos --output /path/to/StillPhotos
 
 # Process only one photo, without scanning its siblings.
-python3 freeze_photos.py --input /path/to/photo.jpg
+python3 freeze_frames.py --input /path/to/photo.jpg
 
 # Choose a filename for the output photo.
-python3 freeze_photos.py --input /path/to/photo.jpg --output /path/to/still.jpg
+python3 freeze_frames.py --input /path/to/photo.jpg --output /path/to/still.jpg
 
 # Replace originals instead of creating output copies.
-python3 freeze_photos.py --input /path/to/Photos --overwrite-photos
+python3 freeze_frames.py --input /path/to/Photos --overwrite-photos
 
 # Use four workers for both scanning and processing (if at least four CPUs).
-python3 freeze_photos.py --input /path/to/Photos --concurrency 4
+python3 freeze_frames.py --input /path/to/Photos --concurrency 4
 ```
 
 ### Options
@@ -45,7 +45,7 @@ python3 freeze_photos.py --input /path/to/Photos --concurrency 4
 | Flag | Default | Meaning |
 | --- | --- | --- |
 | `--input` | Current working directory | A photo or directory to scan recursively. |
-| `--output` | `output/freeze-photos` inside the input directory | Output directory or `.jpg`/`.jpeg` filename. For a single input file, the default directory is inside that file's parent directory. |
+| `--output` | `output/freeze-frames` inside the input directory | Output directory or `.jpg`/`.jpeg` filename. For a single input file, the default directory is inside that file's parent directory. |
 | `--overwrite-photos` | `false` | Overwrite originals and ignore `--output`. Both `--overwrite-photos` and `--overwrite-photos true` enable it; `--overwrite-photos false` keeps originals. |
 | `--concurrency` | Half the logical CPU count, rounded down (minimum 1) | Number of worker threads for both scanning and processing. Must be between 1 and the logical CPU count, inclusive. |
 
@@ -139,11 +139,11 @@ the same carriage returns.
 
 ## Code layout
 
-- [freeze_photos.py](freeze_photos.py): arguments, pagination, confirmation, and workflow.
+- [freeze_frames.py](freeze_frames.py): arguments, pagination, confirmation, and workflow.
 - [photo_list.py](photo_list.py): cross-platform interactive photo viewer.
 - [motion_photos.py](motion_photos.py): JPEG/MP4 detection and motion metadata removal.
 - [file_operations.py](file_operations.py): scanning, output paths, and safe writes.
-- [tests/test_freeze_photos.py](tests/test_freeze_photos.py): function-based regression tests.
+- [tests/test_freeze_frames.py](tests/test_freeze_frames.py): function-based regression tests.
 
 After installing the requirements, run the tests:
 
