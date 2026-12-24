@@ -2,20 +2,26 @@
 
 Strip the motion. Preserve the moment.
 
-A small, function-based Python tool that removes appended MP4 video from JPEG
+A small, Python tool that removes appended MP4 video from JPEG
 motion photos, without re-encoding the still image. Use Python 3.10 or newer.
 
-## Dependencies
+## Usage
+
+Clone this repository:
+```bash
+git clone https://github.com/navilg/freeze-frames.git
+cd freeze-frames
+```
 
 Install the dependencies listed in [requirements.txt](requirements.txt):
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate # On windows powershell, run: .\.venv\Script\Activate.ps1
 python3 -m pip install -r requirements.txt
 ```
 
-## Usage
-
-Run these commands from the directory containing `freeze_frames.py`:
+Run one of below commands as per your preference:
 
 ```bash
 # Scan the current working directory and its subdirectories.
